@@ -1,0 +1,77 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ custom ]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'store: 스킨 보관함에 저장 / deploy: 현재 적용 중인 스킨을 덮어쓰기'
+        type: choice
+        options: [ store, deploy ]
+        default: store
+
+concurrency:
+  group: tistory-skin
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TISTORY_URL: ${{ vars.TISTORY_URL }}
+      TISTORY_SESSION: ${{ secrets.TISTORY_SESSION }}
+      TARGET: ${{ inputs.target || 'store' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check secrets and Tistory session
+        run: |
+          if [ -z "$TISTORY_URL" ] || [ -z "$TISTORY_SESSION" ]; then
+            echo "::error::TISTORY_URL variable and TISTORY_SESSION secret are required"
+            exit 1
+          fi
+          curl -sS --max-redirs 0 \
+            -H "Cookie: TSSESSION=$TISTORY_SESSION" \
+            -H "Referer: $TISTORY_URL" \
+            "${TISTORY_URL%/}/manage/design/skin/html.json" \
+            | jq -e '.skinname' > /dev/null \
+            || { echo "::error::Tistory session is invalid or expired. Update the TISTORY_SESSION secret."; exit 1; }
+
+      - name: Create tidory.config.js
+        run: |
+          cat > tidory.config.js <<'JS'
+          const base = require('./tidory.config.example.js')
+
+          module.exports = {
+            ...base,
+            ts_session: process.env.TISTORY_SESSION,
+            url: process.env.TISTORY_URL.replace(/\/$/, '')
+          }
+          JS
+
+      - run: npm run lint
+
+      - name: Build
+        run: |
+          npm run production
+          test -f dist/skin.html && test -f dist/style.css && test -f dist/index.xml
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+      - name: Upload to Tistory (${{ env.TARGET }})
+        run: npm run "$TARGET"
