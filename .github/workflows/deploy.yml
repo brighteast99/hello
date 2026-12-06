@@ -30,7 +30,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
@@ -41,14 +41,21 @@ jobs:
             echo "::error::TISTORY_URL variable and TISTORY_SESSION secret are required"
             exit 1
           fi
+          url="$(printf '%s' "$TISTORY_URL" | tr -d '[:space:]')"
+          url="${url%/}"
+          echo "Requesting: $url/manage/design/skin/html.json"
           result=$(curl -sS --max-redirs 0 -o session-check.json \
             -w '%{http_code}|%{content_type}|%{redirect_url}' \
+            -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' \
+            -H "Accept: application/json, text/plain, */*" \
             -H "Cookie: TSSESSION=$TISTORY_SESSION" \
-            -H "Referer: $TISTORY_URL" \
-            "${TISTORY_URL%/}/manage/design/skin/html.json")
+            -H "Referer: $url" \
+            "$url/manage/design/skin/html.json")
           IFS='|' read -r status type redirect <<< "$result"
           echo "Session check: HTTP $status, $type, redirect: ${redirect%%\?*}"
           if ! jq -e '.skinname' session-check.json > /dev/null 2>&1; then
+            head -c 300 session-check.json | tr -d '\r' || true
+            echo
             rm -f session-check.json
             echo "::error::Tistory session check failed (HTTP $status). Check the TISTORY_URL variable and the TISTORY_SESSION secret."
             exit 1
@@ -63,7 +70,7 @@ jobs:
           module.exports = {
             ...base,
             ts_session: process.env.TISTORY_SESSION,
-            url: process.env.TISTORY_URL.replace(/\/$/, '')
+            url: process.env.TISTORY_URL.trim().replace(/\/$/, '')
           }
           JS
 
