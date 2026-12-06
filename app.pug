@@ -51,6 +51,29 @@ html#hELLO(
         headerStyle: '[##_var_header-style_##]'
       }
 
+    //- MathJax 4: 본문(.contents_style)의 LaTeX 수식만 렌더링한다.
+    script(fixed).
+      window.MathJax = {
+        loader: { load: ['[tex]/color'] },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          packages: { '[+]': ['color'] }
+        },
+        options: { enableMenu: true },
+        startup: {
+          typeset: false,
+          ready () {
+            MathJax.startup.defaultReady()
+            MathJax.startup.promise.then(() => {
+              const targets = document.querySelectorAll('.contents_style')
+              if (targets.length) return MathJax.typesetPromise([...targets])
+            })
+          }
+        }
+      }
+
+    script(src='https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js' defer)
+
   body(
     id='[##_body_id_##]'
     class='overflow-x-hidden bg-h-100 dark:bg-h-800')
