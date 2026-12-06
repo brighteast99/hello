@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    branches: [ custom ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - name: Build
+        run: |
+          npm run production
+          test -f dist/skin.html && test -f dist/style.css && test -f dist/index.xml
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skin-${{ github.sha }}
+          path: dist
+          if-no-files-found: error
