@@ -26,9 +26,9 @@ jobs:
       TISTORY_SESSION: ${{ secrets.TISTORY_SESSION }}
       TARGET: ${{ inputs.target || 'store' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -54,6 +54,15 @@ jobs:
           IFS='|' read -r status type redirect <<< "$result"
           echo "Session check: HTTP $status, $type, redirect: ${redirect%%\?*}"
           if ! jq -e '.skinname' session-check.json > /dev/null 2>&1; then
+            echo "--- diagnostics (no secret values are printed) ---"
+            echo "Session value: length=${#TISTORY_SESSION}, has_equals=$([[ $TISTORY_SESSION == *=* ]] && echo yes || echo no), has_quote_or_space=$([[ $TISTORY_SESSION == *[\"\'[:space:]]* ]] && echo yes || echo no)"
+            ua='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+            echo "Public page ($url/): HTTP $(curl -sS -o /dev/null -w '%{http_code}' -A "$ua" "$url/")"
+            echo "API without cookie: HTTP $(curl -sS -o /dev/null -w '%{http_code}' -A "$ua" "$url/manage/design/skin/html.json")"
+            echo "API with cookie, Referer /manage: HTTP $(curl -sS -o /dev/null -w '%{http_code}' -A "$ua" -H "Cookie: TSSESSION=$TISTORY_SESSION" -H "Referer: $url/manage/design/skin" "$url/manage/design/skin/html.json")"
+            echo "Response headers (Set-Cookie omitted):"
+            curl -sS -D - -o /dev/null -A "$ua" -H "Cookie: TSSESSION=$TISTORY_SESSION" "$url/manage/design/skin/html.json" | grep -iv '^set-cookie' | head -15
+            echo "--- end diagnostics ---"
             head -c 300 session-check.json | tr -d '\r' || true
             echo
             rm -f session-check.json
@@ -81,7 +90,7 @@ jobs:
           npm run production
           test -f dist/skin.html && test -f dist/style.css && test -f dist/index.xml
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist
