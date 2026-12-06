@@ -51,7 +51,7 @@ module.exports = {
       },
       fontFamily: {
         sans: [
-          'SUIT',
+          '"Noto Sans KR"',
           'ui-sans-serif', 'system-ui', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"', '"Noto Color Emoji"'
         ],
         mono: [
