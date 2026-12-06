@@ -41,12 +41,19 @@ jobs:
             echo "::error::TISTORY_URL variable and TISTORY_SESSION secret are required"
             exit 1
           fi
-          curl -sS --max-redirs 0 \
+          result=$(curl -sS --max-redirs 0 -o session-check.json \
+            -w '%{http_code}|%{content_type}|%{redirect_url}' \
             -H "Cookie: TSSESSION=$TISTORY_SESSION" \
             -H "Referer: $TISTORY_URL" \
-            "${TISTORY_URL%/}/manage/design/skin/html.json" \
-            | jq -e '.skinname' > /dev/null \
-            || { echo "::error::Tistory session is invalid or expired. Update the TISTORY_SESSION secret."; exit 1; }
+            "${TISTORY_URL%/}/manage/design/skin/html.json")
+          IFS='|' read -r status type redirect <<< "$result"
+          echo "Session check: HTTP $status, $type, redirect: ${redirect%%\?*}"
+          if ! jq -e '.skinname' session-check.json > /dev/null 2>&1; then
+            rm -f session-check.json
+            echo "::error::Tistory session check failed (HTTP $status). Check the TISTORY_URL variable and the TISTORY_SESSION secret."
+            exit 1
+          fi
+          rm -f session-check.json
 
       - name: Create tidory.config.js
         run: |
