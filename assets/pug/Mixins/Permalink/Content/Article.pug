@@ -179,7 +179,11 @@ style(once='article')
           @apply font-[initial] my-4 text-h-600 dark:text-h-200 font-sans;
 
           &[data-ke-style=style1] {
-            @apply font-medium text-xl pt-7 leading-loose text-h-600 dark:text-h-200;
+            @apply font-medium text-xl pt-7 mb-1 leading-relaxed text-h-600 dark:text-h-200;
+
+            & + p {
+              @apply mt-0;
+            }
           }
 
           &[data-ke-style=style2] {
