@@ -5,6 +5,10 @@ li#blog-menu.el
 style
   :postcss
     #blog-menu {
+      &:not(:has(li)) {
+        @apply hidden;
+      }
+
       ul {
         @apply flex flex-col gap-y-4 text-sm;
       }

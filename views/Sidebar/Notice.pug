@@ -10,3 +10,11 @@ li#notice.el
           .tit(class='text-overflow-hidden text-h-400')
             i.ico(class='fa-solid fa-circle-exclamation text-h-400 mr-2')
             a.link(href='[##_notice_rep_link_##]') [##_notice_rep_title_##]
+
+style
+  :postcss
+    #notice {
+      &:not(:has(.notice)) {
+        @apply hidden;
+      }
+    }
