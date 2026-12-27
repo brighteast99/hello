@@ -28,8 +28,15 @@ html#hELLO(
         --h-pem: [##_var_width_##]px; /* permalink */
         --h-s: 256px; /* sidebar */
         --h-c: calc(100% - var(--h-s)); /* content */
-        --h-h: max(256px, calc(min(var(--h-pem), 100vw) * 0.3556)); /* header: 본문 폭에 비례(720px일 때 256px) */
+        --h-w: min(var(--h-pem), 100vw); /* 실제 본문 폭 */
+        --h-h: max(256px, calc(var(--h-w) * 0.3556)); /* header: 본문 폭에 비례(720px일 때 256px) */
       }
+
+      <s_if_var_sidebar>
+      @media (min-width: 1400px) {
+        :root { --h-w: min(var(--h-pem), calc(100vw - var(--h-s))); }
+      }
+      </s_if_var_sidebar>
 
     style
       include:postcss @/css/app.css
