@@ -28,7 +28,7 @@ html#hELLO(
         --h-pem: [##_var_width_##]px; /* permalink */
         --h-s: 256px; /* sidebar */
         --h-c: calc(100% - var(--h-s)); /* content */
-        --h-h: 256px; /* header */
+        --h-h: max(256px, calc(min(var(--h-pem), 100vw) * 0.3556)); /* header: 본문 폭에 비례(720px일 때 256px) */
       }
 
     style

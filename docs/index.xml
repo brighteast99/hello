@@ -339,7 +339,7 @@
         <label>너비</label>
         <description><![CDATA[ 너비 ]]></description>
         <type>STRING</type>
-        <default>720</default>
+        <default>1080</default>
       </variable>
       <variable>
         <name>toc</name>
