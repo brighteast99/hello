@@ -28,14 +28,27 @@ html#hELLO(
         --h-pem: [##_var_width_##]px; /* permalink */
         --h-s: 256px; /* sidebar */
         --h-c: calc(100% - var(--h-s)); /* content */
-        --h-w: min(var(--h-pem), 100vw); /* 실제 본문 폭 */
+        --h-pe: var(--h-pem); /* 실제 본문 폭(오른쪽 고정 목차 자리를 뺀 값) */
+        --h-w: min(var(--h-pe), 100vw);
         --h-h: max(256px, calc(var(--h-w) * 0.3556)); /* header: 본문 폭에 비례(720px일 때 256px) */
       }
 
+      /* 1820px 이상에서는 오른쪽에 고정 목차(간격 40 + 폭 320 + 여백 16, 양쪽 대칭이므로 x2)와 스크롤바 여유 20이 들어갈 자리를 비운다 */
+      <s_if_var_scrollspy>
+      @media (min-width: 1820px) {
+        :root { --h-pe: min(var(--h-pem), calc(100vw - 772px)); }
+      }
+      </s_if_var_scrollspy>
+
       <s_if_var_sidebar>
       @media (min-width: 1400px) {
-        :root { --h-w: min(var(--h-pem), calc(100vw - var(--h-s))); }
+        :root { --h-w: min(var(--h-pe), calc(100vw - var(--h-s))); }
       }
+      <s_if_var_scrollspy>
+      @media (min-width: 1820px) {
+        :root { --h-pe: min(var(--h-pem), calc(100vw - var(--h-s) - 772px)); }
+      }
+      </s_if_var_scrollspy>
       </s_if_var_sidebar>
 
     style

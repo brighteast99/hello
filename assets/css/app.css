@@ -15,7 +15,7 @@
   }
 
   .permalink-container {
-    @apply w-full px-4 mx-auto max-w-[calc(var(--h-pem)+2rem)];
+    @apply w-full px-4 mx-auto max-w-[calc(var(--h-pe)+2rem)];
   }
 
   .cover-cols-1 {
