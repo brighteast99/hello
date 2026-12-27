@@ -10,7 +10,8 @@ module.exports = {
       md: '768px',
       lg: '1100px',
       xl: '1400px',
-      '2xl': '1820px'
+      '2xl': '1820px',
+      spy: '1748px'
     },
     colors: {
       transparent: 'transparent',

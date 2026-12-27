@@ -33,10 +33,12 @@ html#hELLO(
         --h-h: max(256px, calc(var(--h-w) * 0.3556)); /* header: 본문 폭에 비례(720px일 때 256px) */
       }
 
-      /* 1820px 이상에서는 오른쪽에 고정 목차(간격 40 + 폭 320 + 여백 16, 양쪽 대칭이므로 x2)와 스크롤바 여유 20이 들어갈 자리를 비운다 */
+      /* 고정 목차를 쓰면 본문은 720px에서 시작하고, 목차가 오른쪽에 고정되는 1748px부터 창이 커질수록 pem까지 넓어진다.
+         1028 = 사이드바 256 + 목차 자리 대칭 2 x (간격 40 + 폭 320 + 여백 16) + 스크롤바 여유 20 */
       <s_if_var_scrollspy>
-      @media (min-width: 1820px) {
-        :root { --h-pe: min(var(--h-pem), calc(100vw - 772px)); }
+      :root { --h-pe: min(720px, var(--h-pem)); }
+      @media (min-width: 1748px) {
+        :root { --h-pe: min(var(--h-pem), max(720px, calc(100vw - 1028px))); }
       }
       </s_if_var_scrollspy>
 
@@ -44,11 +46,6 @@ html#hELLO(
       @media (min-width: 1400px) {
         :root { --h-w: min(var(--h-pe), calc(100vw - var(--h-s))); }
       }
-      <s_if_var_scrollspy>
-      @media (min-width: 1820px) {
-        :root { --h-pe: min(var(--h-pem), calc(100vw - var(--h-s) - 772px)); }
-      }
-      </s_if_var_scrollspy>
       </s_if_var_sidebar>
 
     style
