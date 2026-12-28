@@ -194,7 +194,13 @@ style(once='article')
           }
 
           &[data-ke-style=style3] {
-            @apply p-5 rounded-md border-0 text-h-400 bg-h-200 dark:bg-h-700 dark:text-h-400 leading-loose;
+            @apply p-5 rounded border border-solid border-h-300 text-h-400 bg-h-200 dark:border-h-700 dark:bg-[#151618] dark:text-h-400 leading-loose;
+
+            /* 인용문 배경과 코드 배경이 같아 구분되지 않으므로 다른 색을 쓴다. */
+            pre code.hljs,
+            code:not(:where(pre *)) {
+              @apply bg-h-100 dark:bg-h-700;
+            }
           }
         }
 
