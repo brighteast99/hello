@@ -57,8 +57,21 @@ style(once='article')
             @apply font-bold;
           }
 
-          a {
-            @apply inline-block text-h-orange dark:text-h-blue;
+          a:not(:has(img)) {
+            @apply inline rounded-md px-[0.22em] text-h-orange dark:text-h-blue;
+            background: color-mix(in srgb, currentcolor 13%, transparent);
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+
+            &::before {
+              @apply content-[''] inline-block w-[0.8em] h-[0.8em] mr-[0.25em] align-[-0.05em] bg-current opacity-75;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+              -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+            }
+
+            &:hover {
+              background: color-mix(in srgb, currentcolor 24%, transparent);
+            }
           }
 
           code:not(:where(pre *)) {
